@@ -198,13 +198,21 @@ can exit but its balance stays on the beacon chain until Capella and Shanghai
 are scheduled. That is the same order Ethereum took — merge first, withdrawals
 seven months later — but it is a decision, not an oversight.
 
-### The published ENRs are discovery-only
+### Two kinds of ENR are published
 
-The two ENRs in [`metadata/bootstrap_nodes.yaml`](metadata/bootstrap_nodes.yaml)
-belong to dedicated discv5 bootnodes: UDP 9000 only, no TCP port and no `eth2`
-entry. They only hand out peers; they do not gossip blocks. A beacon node finds
-peers on this chain through them, and checks the fork digest of each peer it
-then connects to. This chain's Bellatrix fork digest is `0x4fdcccde`, the
+[`metadata/bootstrap_nodes.yaml`](metadata/bootstrap_nodes.yaml) lists two
+kinds of node:
+
+- **Dedicated discv5 bootnodes** (13.159.196.112, 52.198.247.140): UDP 9000
+  only, no TCP port and no `eth2` entry. They only hand out peers; they do not
+  gossip blocks.
+- **Beacon nodes** (35.78.149.60, 57.182.159.64): TCP/UDP 9000 and QUIC 9001,
+  with an `eth2` entry. A new node peers with them directly and syncs from
+  them, so it does not depend on the dedicated bootnodes handing out a peer it
+  can reach.
+
+Pass all four to `--boot-nodes`. A beacon node checks the fork digest of each
+peer it connects to. This chain's Bellatrix fork digest is `0x4fdcccde`, the
 Bellatrix fork version over this chain's `genesis_validators_root`:
 
 ```bash
