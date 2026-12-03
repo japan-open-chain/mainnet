@@ -49,7 +49,8 @@ GENESIS_DELAY: 6000
 # ---------------------------------------------------------------
 # Capella onwards is disabled at max uint64, and may be re-assigned to another
 # fork version later. Altair (epoch 5) and Bellatrix (epoch 10) are both long
-# active, and the merge is scheduled at TERMINAL_TOTAL_DIFFICULTY above. Until
+# active, and the merge happened at TERMINAL_TOTAL_DIFFICULTY above (execution
+# block 27226386, 2026-11-27T06:11:16Z, was the first PoS block). Until
 # Capella is scheduled there are no withdrawals: a validator can exit, but its
 # balance stays on the beacon chain.
 
