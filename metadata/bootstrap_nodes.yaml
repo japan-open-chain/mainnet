@@ -17,8 +17,9 @@
 - enr:-IS4QN-5xInZgf5W53byTYQkpC47akSmcH70sWQYaBBgN9jLYHltJn-Z8caz3TtWYJr6v-VukAhZhcFXsSXd_44lK_UBgmlkgnY0gmlwhA2fxHCJc2VjcDI1NmsxoQI7VuK6h3X_UseemLI1VZeEEl87wgyf9aUWGDCCZ-iYK4N1ZHCCIyg  # 13.159.196.112:9000 udp
 - enr:-IS4QNKxaOT2oU1EiC4xl9dUsL8vay6QLx4mDEDACL22KiANAONQGXqrL1NHc07p0mKCVXsmiW6MOrerf8K2ImXcCR4BgmlkgnY0gmlwhDTG94yJc2VjcDI1NmsxoQNTBO3BsNPC9u_Z6gOg6ppZRl9EQ1UDnhkZnVm5QSazBYN1ZHCCIyg  # 52.198.247.140:9000 udp
 
-# Beacon nodes: tcp/udp 9000 and quic 9001, eth2 entry with fork digest
-# 0x4fdcccde. A new node peers with these directly, so it does not depend on
+# Beacon nodes: tcp/udp 9000, eth2 entry with fork digest 0x4fdcccde. The
+# records also list quic on udp 9001, which is not open; clients fall back
+# to tcp. A new node peers with these directly, so it does not depend on
 # the dedicated bootnodes handing out a peer it can reach.
 # Added 2026-12-03.
 - enr:-N24QIM19z4rg1ROGeiZnJrBD2GrhgsZ64MFC7IqDGpvneHjB89YJ03PxnVB_9eB1YYjRZi0tn7Ht6JZYXES7kpkU-wPh2F0dG5ldHOIAAAAwAAAAACGY2xpZW500YpMaWdodGhvdXNlhTcuMC4xhGV0aDKQT9zM3gIAAFH__________4JpZIJ2NIJpcIQjTpU8hHF1aWOCIymJc2VjcDI1NmsxoQNmbX04etPMIiuBJqFEwCuQdWuEzhQR_cyhJng4eKdSNYhzeW5jbmV0cwCDdGNwgiMog3VkcIIjKA  # 35.78.149.60:9000 tcp/udp

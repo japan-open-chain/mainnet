@@ -206,10 +206,11 @@ kinds of node:
 - **Dedicated discv5 bootnodes** (13.159.196.112, 52.198.247.140): UDP 9000
   only, no TCP port and no `eth2` entry. They only hand out peers; they do not
   gossip blocks.
-- **Beacon nodes** (35.78.149.60, 57.182.159.64): TCP/UDP 9000 and QUIC 9001,
-  with an `eth2` entry. A new node peers with them directly and syncs from
-  them, so it does not depend on the dedicated bootnodes handing out a peer it
-  can reach.
+- **Beacon nodes** (35.78.149.60, 57.182.159.64): TCP/UDP 9000, with an
+  `eth2` entry. A new node peers with them directly over TCP 9000 and syncs
+  from them, so it does not depend on the dedicated bootnodes handing out a
+  peer it can reach. Their records also list QUIC on UDP 9001, which is not
+  open; clients fall back to TCP.
 
 Pass all four to `--boot-nodes`. A beacon node checks the fork digest of each
 peer it connects to. This chain's Bellatrix fork digest is `0x4fdcccde`, the
