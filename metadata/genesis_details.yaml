@@ -37,17 +37,23 @@ forks:
   muir_glacier: 0
   berlin: 7970411
   london: 7970411
-  # The merge is scheduled at TERMINAL_TOTAL_DIFFICULTY 47370500 (~2026-11-27);
-  # Shanghai and later are not. See ./config.yaml and ../README.md#beacon-chain.
+  # The merge happened at TERMINAL_TOTAL_DIFFICULTY 47370500 (2026-11-27, see
+  # merge below); Shanghai and later are not scheduled. See ./config.yaml.
 
 # Merge
 merge:
-  terminal_total_difficulty: 47370500  # in ./genesis.json and the beacon spec;
-                                       # terminal PoW block and first PoS block
-                                       # recorded here once reached
-  # Clique adds 2 difficulty for an in-turn block and 1 otherwise, ~1.5 per
-  # 5-second block measured; total difficulty was 46259930 at block 26485931
-  # (2026-10-15T09:16:37Z), leaving ~1.11M to go.
+  terminal_total_difficulty: 47370500  # in ./genesis.json and the beacon spec
+  terminal_block:                      # last Clique (PoA) block
+    number: 27226385
+    hash: 0x84fd20942e523b2aa0a38715dc5e1b92a83a2104d4c7a37f946f55a6fe4b9646
+    timestamp: 1795759875              # 2026-11-27T06:11:15Z
+    difficulty: 2
+    total_difficulty: 47370501
+  first_pos_block:
+    number: 27226386
+    hash: 0xc6997648929848803e3ecef08bbfd1652cf4a4c40fce0d36ac520775384d9235
+    timestamp: 1795759876              # 2026-11-27T06:11:16Z
+    difficulty: 0
 
 # Deposit contract
 # ---------------------------------------------------------------

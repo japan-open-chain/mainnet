@@ -1,13 +1,16 @@
 # JOC mainnet metadata
 
-Japan Open Chain mainnet — chain ID `81`, Clique proof-of-authority, 5-second
-blocks, live since 2018-11-26.
+Japan Open Chain mainnet — chain ID `81`, 5-second blocks, live since
+2018-11-26. Clique proof-of-authority until block `27226385`; proof of stake
+since block `27226386` (2026-11-27T06:11:16Z), after the merge.
 
 This directory contains the chain metadata, configuration parameters and
 genesis information for JOC mainnet, execution and consensus layer both. The
-beacon chain is live — genesis fired 2026-09-18T11:44:51Z — and **the merge is
-scheduled**: the execution layer merges at the first block whose total
-difficulty reaches `TERMINAL_TOTAL_DIFFICULTY` 47370500, around 2026-11-27.
+beacon chain went live at 2026-09-18T11:44:51Z, and **the merge happened at
+2026-11-27T06:11:16Z**: block `27226385` was the first to reach
+`TERMINAL_TOTAL_DIFFICULTY` 47370500 and the last proof-of-authority block;
+the beacon chain has produced every block since `27226386`. See
+[The merge](#the-merge).
 
 Everything in [`metadata/`](metadata/) is verified against the live network by
 CI.
@@ -157,31 +160,36 @@ confirmed both by computing that sum and by the node.
 | `GENESIS_FORK_VERSION` | `0x00000051` — low bytes are chain id `81` |
 | Forks active | Altair epoch 5, Bellatrix epoch 10 — both long passed |
 | Forks disabled | Capella onwards, at `2**64-1` |
-| `TERMINAL_TOTAL_DIFFICULTY` | `47370500` — set 2026-10-15, reached around 2026-11-27 |
+| `TERMINAL_TOTAL_DIFFICULTY` | `47370500` — set 2026-10-15, reached 2026-11-27T06:11:15Z |
 
-The chain finalizes: all 8 validators are `active_ongoing`, and the node reports
-a finalized checkpoint tracking the head.
+The chain finalizes, with the finalized checkpoint two epochs behind the head.
 
-**The merge is scheduled.** Both layers carry the same number: the beacon
-node's `/eth/v1/config/spec` reports `47370500`, and
+### The merge
+
+| | Block | Hash | Time (UTC) |
+|---|---|---|---|
+| Terminal PoA block | `27226385` | `0x84fd20942e523b2aa0a38715dc5e1b92a83a2104d4c7a37f946f55a6fe4b9646` | 2026-11-27T06:11:15Z |
+| First PoS block | `27226386` | `0xc6997648929848803e3ecef08bbfd1652cf4a4c40fce0d36ac520775384d9235` | 2026-11-27T06:11:16Z |
+
+The terminal block has difficulty 2 and total difficulty `47370501`, the first
+to reach `47370500`; its parent's total difficulty was below it. Every block
+from `27226386` on has difficulty 0 and keeps that total difficulty.
+
+Both layers carry the same terminal difficulty: the beacon node's
+`/eth/v1/config/spec` reports `47370500`, and
 [`metadata/genesis.json`](metadata/genesis.json) sets `terminalTotalDifficulty`
 to the same value. `scripts/verify_genesis.sh` checks that the two agree, and
-fails CI if they ever drift — a consensus layer and an execution layer with
-different terminal difficulties would part ways at the merge.
+fails CI if they ever drift. A node synced from genesis needs that value to
+accept the transition, so it stays in the config after the merge.
 
-Turning that number into a date is arithmetic on Clique: a block is worth 2
-difficulty when its signer is in turn and 1 when it is not, which measures out
-at **~1.5 per 5-second block** on this chain. Total difficulty was `46259930`
-at block `26485931` (2026-10-15T09:16:37Z), leaving ~1.11M to go — about **43
-days**, so roughly **2026-11-27**. The mix of in-turn and out-of-turn blocks is
-what moves that date: all in-turn would arrive 2026-11-16, all out-of-turn
-2026-12-18. Recompute it rather than trusting the figure printed here:
+Check the transition against any endpoint:
 
 ```bash
-printf 'total difficulty %d of 47370500\n' "$(curl -sS -X POST \
+for b in 27226385 27226386; do curl -sS -X POST \
   -H 'Content-Type: application/json' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["latest",false]}' \
-  https://rpc-3.japanopenchain.org | jq -r '.result.totalDifficulty')"
+  --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getBlockByNumber\",\"params\":[\"$(printf 0x%x $b)\",false]}" \
+  https://rpc-3.japanopenchain.org | jq -c '.result | {number, hash, difficulty, totalDifficulty}'
+done
 ```
 
 **Withdrawals do not exist yet.** Capella is still parked at `2**64-1` and
@@ -190,12 +198,14 @@ can exit but its balance stays on the beacon chain until Capella and Shanghai
 are scheduled. That is the same order Ethereum took — merge first, withdrawals
 seven months later — but it is a decision, not an oversight.
 
-### The published ENRs belong to this chain
+### The published ENRs are discovery-only
 
-The beacon-node ENR in
-[`metadata/bootstrap_nodes.yaml`](metadata/bootstrap_nodes.yaml) carries an
-`eth2` entry with fork digest `0x4fdcccde`. That is not taken on faith — it is
-the Bellatrix fork version over this chain's `genesis_validators_root`:
+The two ENRs in [`metadata/bootstrap_nodes.yaml`](metadata/bootstrap_nodes.yaml)
+belong to dedicated discv5 bootnodes: UDP 9000 only, no TCP port and no `eth2`
+entry. They only hand out peers; they do not gossip blocks. A beacon node finds
+peers on this chain through them, and checks the fork digest of each peer it
+then connects to. This chain's Bellatrix fork digest is `0x4fdcccde`, the
+Bellatrix fork version over this chain's `genesis_validators_root`:
 
 ```bash
 python3 -c "
@@ -205,8 +215,8 @@ print('0x' + hashlib.sha256(bytes.fromhex('02000051') + b'\x00'*28 + gvr).digest
 # 0x4fdcccde
 ```
 
-A node on any other network — or on this one with a different validators root —
-computes a different digest and will not gossip with these peers.
+A node on any other network, or on this one with a different validators root,
+computes a different digest and will not gossip with peers of this chain.
 
 ### `PRESET_BASE` is `gnosis`
 
@@ -240,15 +250,21 @@ wrong file here would make clients compute fork digests matching no peer.
 
 ## Run a node
 
-The execution layer is Clique PoA and follows the head on its own **until the
-merge** (~2026-11-27, see [Beacon chain](#beacon-chain)); after it, both layers
-are required.
+Since the merge (2026-11-27, see [The merge](#the-merge)) a node needs both
+layers: the execution client follows the head only as the consensus client
+drives it over the Engine API. Both clients read the same JWT secret:
+
+```bash
+mkdir -p ~/.joc && openssl rand -hex 32 > ~/.joc/jwt.hex
+```
 
 ### Execution layer
 
 ```bash
 geth init --datadir ~/.joc metadata/genesis.json
 geth --datadir ~/.joc --networkid 81 --syncmode full \
+     --authrpc.addr 127.0.0.1 --authrpc.port 8551 \
+     --authrpc.jwtsecret ~/.joc/jwt.hex \
      --bootnodes "$(sed -n 's/^-[[:space:]]*\(enode:\/\/[^[:space:]#]*\).*$/\1/p' \
                     metadata/enodes.yaml | paste -sd, -)"
 ```
