@@ -38,7 +38,10 @@ forks:
   berlin: 7970411
   london: 7970411
   # The merge happened at TERMINAL_TOTAL_DIFFICULTY 47370500 (2026-11-27, see
-  # merge below); Shanghai and later are not scheduled. See ./config.yaml.
+  # merge below). Post-merge forks activate on a timestamp, not a block. See
+  # ./config.yaml and ../README.md#beacon-chain.
+  shanghai: 1800943251  # 2027-01-26T06:00:51Z, CAPELLA_FORK_EPOCH 140142
+  # Cancun and later are not scheduled.
 
 # Merge
 merge:

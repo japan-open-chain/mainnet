@@ -47,12 +47,12 @@ GENESIS_DELAY: 6000
 
 # Forking
 # ---------------------------------------------------------------
-# Capella onwards is disabled at max uint64, and may be re-assigned to another
-# fork version later. Altair (epoch 5) and Bellatrix (epoch 10) are both long
-# active, and the merge happened at TERMINAL_TOTAL_DIFFICULTY above (execution
-# block 27226386, 2026-11-27T06:11:16Z, was the first PoS block). Until
-# Capella is scheduled there are no withdrawals: a validator can exit, but its
-# balance stays on the beacon chain.
+# Capella is scheduled (Tokyo phase 2, Shanghai-Capella). Deneb onwards is
+# disabled at max uint64, and may be re-assigned to another fork version later.
+# Altair (epoch 5) and Bellatrix (epoch 10) are both long active, and the merge
+# happened at TERMINAL_TOTAL_DIFFICULTY above (execution block 27226386,
+# 2026-11-27T06:11:16Z, was the first PoS block). Withdrawals start at Capella:
+# until then a validator can exit, but its balance stays on the beacon chain.
 
 # Altair
 ALTAIR_FORK_VERSION: 0x01000051
@@ -60,9 +60,10 @@ ALTAIR_FORK_EPOCH: 5
 # Bellatrix
 BELLATRIX_FORK_VERSION: 0x02000051
 BELLATRIX_FORK_EPOCH: 10
-# Capella
+# Capella — 2027-01-26T06:00:51Z, = shanghaiTime 1800943251 in ./genesis.json.
+# Approved 2026-12-18; matches the running beacon node's /eth/v1/config/spec.
 CAPELLA_FORK_VERSION: 0x03000051
-CAPELLA_FORK_EPOCH: 18446744073709551615
+CAPELLA_FORK_EPOCH: 140142
 # Deneb
 DENEB_FORK_VERSION: 0x04000051
 DENEB_FORK_EPOCH: 18446744073709551615

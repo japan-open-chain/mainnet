@@ -31,6 +31,7 @@ clique:
     - 0x32a082eef14ce3842c695832fd3217081b3380f4
 berlin_block: 7970411
 london_block: 7970411
+shanghai_time: 1800943251     # 2027-01-26T06:00:51Z, = CAPELLA_FORK_EPOCH 140142
 ```
 
 The full machine-readable form, including every fork block and the allocation
@@ -159,7 +160,8 @@ confirmed both by computing that sum and by the node.
 | Validators at genesis | `8` (= `MIN_GENESIS_ACTIVE_VALIDATOR_COUNT`) |
 | `GENESIS_FORK_VERSION` | `0x00000051` — low bytes are chain id `81` |
 | Forks active | Altair epoch 5, Bellatrix epoch 10 — both long passed |
-| Forks disabled | Capella onwards, at `2**64-1` |
+| Forks scheduled | **Capella epoch 140142** (2027-01-26T06:00:51Z, `shanghaiTime` `1800943251`) |
+| Forks disabled | Deneb onwards, at `2**64-1` |
 | `TERMINAL_TOTAL_DIFFICULTY` | `47370500` — set 2026-10-15, reached 2026-11-27T06:11:15Z |
 
 The chain finalizes, with the finalized checkpoint two epochs behind the head.
@@ -192,11 +194,10 @@ for b in 27226385 27226386; do curl -sS -X POST \
 done
 ```
 
-**Withdrawals do not exist yet.** Capella is still parked at `2**64-1` and
-`metadata/genesis.json` has no `shanghaiTime`, so after the merge a validator
-can exit but its balance stays on the beacon chain until Capella and Shanghai
-are scheduled. That is the same order Ethereum took — merge first, withdrawals
-seven months later — but it is a decision, not an oversight.
+**Withdrawals start at Capella / Shanghai**, scheduled for epoch `140142`
+(2027-01-26T06:00:51Z, `shanghaiTime` `1800943251`). Until then a validator can
+exit but its balance stays on the beacon chain. That is the same order Ethereum
+took: merge first, withdrawals later.
 
 ### Two kinds of ENR are published
 
